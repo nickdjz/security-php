@@ -1,0 +1,8 @@
+# Apache Hardening Rules for public/
+Options -Indexes
+ServerSignature Off
+
+# Block hidden files (.env, .git, .htaccess)
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

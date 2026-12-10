@@ -1,0 +1,14 @@
+# Runtime database and private user uploads
+storage/database.sqlite
+storage/database.sqlite-*
+storage/uploads/*
+!storage/uploads/.gitkeep
+
+# Environment secrets and logs
+.env
+*.log
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
