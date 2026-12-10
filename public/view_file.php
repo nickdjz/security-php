@@ -4,20 +4,17 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/src/bootstrap.php';
 require_once dirname(__DIR__) . '/src/layout.php';
 
-// Strict Gate: ONLY logged-in users can view uploaded files
+// Only logged-in users can view uploaded files
 if (current_user() === null) {
     http_response_code(401);
     $next = '/view_file.php' . (!empty($_SERVER['QUERY_STRING']) ? '?' . $_SERVER['QUERY_STRING'] : '');
-    render_header('401 Unauthorized');
+    render_header('Sign In Required');
     ?>
     <div class="card narrow-card">
-      <span class="badge badge-err">401 Unauthorized</span>
-      <h1 class="mt-3">Login Required to View File</h1>
-      <p class="muted">
-        Per Topic 3 (<em>"Only login user could view the success file upload"</em>), uploaded files are stored outside the public webroot and cannot be viewed without an authenticated session.
-      </p>
-      <a class="btn btn-primary" href="/login.php?next=<?= e(rawurlencode($next)) ?>">Sign In to View File</a>
-      <a class="btn btn-outline" href="/index.php">Back Home</a>
+      <h1>Sign In Required</h1>
+      <p class="muted">You must be logged in to view this file.</p>
+      <a class="btn btn-primary" href="/login.php?next=<?= e(rawurlencode($next)) ?>">Login</a>
+      <a class="btn btn-outline" href="/index.php">Home</a>
     </div>
     <?php
     render_footer();
@@ -46,7 +43,7 @@ $filePath = $uploadsDir . DIRECTORY_SEPARATOR . $safeStoredName;
 
 if (!is_file($filePath)) {
     http_response_code(404);
-    exit('Stored file is missing on disk.');
+    exit('File not found.');
 }
 
 $isDownload = isset($_GET['download']) && $_GET['download'] === '1';
@@ -59,7 +56,6 @@ header('Cache-Control: private, no-store, max-age=0');
 header('Content-Disposition: ' . $disposition . '; filename="' . $safeFilename . '"');
 header('Content-Length: ' . (string) filesize($filePath));
 
-// Clear output buffer if active before streaming binary file
 while (ob_get_level() > 0) {
     ob_end_clean();
 }

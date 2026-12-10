@@ -11,14 +11,13 @@ if (current_user() !== null) {
 
 $error = '';
 $next = (string) ($_GET['next'] ?? $_POST['next'] ?? '/upload.php');
-// Prevent open redirect: allow relative local paths only
 if (!str_starts_with($next, '/') || str_starts_with($next, '//')) {
     $next = '/upload.php';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        $error = 'Invalid CSRF token. Please refresh and try again.';
+        $error = 'Session expired. Please try again.';
     } else {
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
@@ -42,41 +41,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 render_header('Login');
 ?>
-<div class="grid-2">
-  <div class="card">
-    <h1>Login</h1>
-    <p class="subtitle">Authenticate to upload and view private files.</p>
+<div class="card narrow-card">
+  <h1>Sign In</h1>
+  <p class="subtitle">Enter your account details to continue.</p>
 
-    <?php if ($error !== ''): ?>
-      <div class="alert alert-err"><?= e($error) ?></div>
-    <?php endif; ?>
+  <?php if ($error !== ''): ?>
+    <div class="alert alert-err"><?= e($error) ?></div>
+  <?php endif; ?>
 
-    <form method="post" action="/login.php">
-      <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>" />
-      <input type="hidden" name="next" value="<?= e($next) ?>" />
+  <form method="post" action="/login.php">
+    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>" />
+    <input type="hidden" name="next" value="<?= e($next) ?>" />
 
-      <label for="username">Username</label>
-      <input id="username" type="text" name="username" required autocomplete="username" value="<?= e((string) ($_POST['username'] ?? '')) ?>" />
+    <label for="username">Username</label>
+    <input id="username" type="text" name="username" required autocomplete="username" value="<?= e((string) ($_POST['username'] ?? '')) ?>" />
 
-      <label for="password">Password</label>
-      <input id="password" type="password" name="password" required autocomplete="current-password" />
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" required autocomplete="current-password" />
 
-      <button type="submit" class="btn btn-primary">Sign In</button>
-    </form>
-  </div>
+    <button type="submit" class="btn btn-primary">Login</button>
+  </form>
 
-  <div class="card">
-    <h2>Security Built Into This Login</h2>
-    <ul class="muted">
-      <li><strong>SQLi Immune:</strong> Uses <code>PDO::prepare()</code> — trying <code>' OR '1'='1</code> fails.</li>
-      <li><strong>Password Hashing:</strong> Verified with <code>password_verify()</code> against bcrypt/Argon2 hashes.</li>
-      <li><strong>Session Fixation Protection:</strong> Calls <code>session_regenerate_id(true)</code> after login.</li>
-      <li><strong>CSRF &amp; Open-Redirect Protection:</strong> Validates CSRF token and local-only <code>next</code> path.</li>
-    </ul>
-    <hr />
-    <p class="muted">Demo user: <code>alice</code> / <code>Password123!</code></p>
-    <p class="muted">No account? <a href="/register.php">Register here</a>.</p>
-  </div>
+  <hr />
+  <p class="muted">Don't have an account? <a href="/register.php">Create one</a>.</p>
 </div>
 <?php
 render_footer();

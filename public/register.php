@@ -14,7 +14,7 @@ $success = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf($_POST['csrf_token'] ?? null)) {
-        $error = 'Invalid CSRF token.';
+        $error = 'Session expired. Please try again.';
     } else {
         $username = trim((string) ($_POST['username'] ?? ''));
         $password = (string) ($_POST['password'] ?? '');
@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (!preg_match('/^[a-zA-Z0-9_]{3,30}$/', $username)) {
             $error = 'Username must be 3-30 characters (letters, numbers, underscore only).';
         } elseif (strlen($password) < 8) {
-            $error = 'Password must be at least 8 characters long.';
+            $error = 'Password must be at least 8 characters.';
         } else {
             $pdo = get_db();
             $check = $pdo->prepare('SELECT id FROM users WHERE username = ?');
@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 $stmt = $pdo->prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)');
                 $stmt->execute([$username, password_hash($password, PASSWORD_DEFAULT)]);
-                $success = 'Account created! You can now log in.';
+                $success = 'Account created.';
             }
         }
     }
@@ -43,13 +43,13 @@ render_header('Register');
 ?>
 <div class="card narrow-card">
   <h1>Create Account</h1>
-  <p class="subtitle">Passwords are salted &amp; hashed with <code>password_hash()</code>.</p>
+  <p class="subtitle">Register a new user account.</p>
 
   <?php if ($error !== ''): ?>
     <div class="alert alert-err"><?= e($error) ?></div>
   <?php endif; ?>
   <?php if ($success !== ''): ?>
-    <div class="alert alert-ok"><?= e($success) ?> <a href="/login.php">Go to Login</a></div>
+    <div class="alert alert-ok"><?= e($success) ?> <a href="/login.php">Sign in now</a>.</div>
   <?php endif; ?>
 
   <form method="post" action="/register.php">
@@ -58,11 +58,14 @@ render_header('Register');
     <label for="username">Username</label>
     <input id="username" type="text" name="username" required value="<?= e((string) ($_POST['username'] ?? '')) ?>" />
 
-    <label for="password">Password (min 8 chars)</label>
+    <label for="password">Password (minimum 8 characters)</label>
     <input id="password" type="password" name="password" required />
 
     <button type="submit" class="btn btn-primary">Register</button>
   </form>
+
+  <hr />
+  <p class="muted">Already registered? <a href="/login.php">Login</a>.</p>
 </div>
 <?php
 render_footer();
